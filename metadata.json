@@ -1,0 +1,6 @@
+{
+  "name": "Huglies AI Workspace",
+  "description": "Unified AI workspace featuring Docs, Sheets, Slides, Files, and a three-mode Developer Workspace with a VS Code IDE, Prompt-Driven App Builder, and Backend & Publishing Studio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

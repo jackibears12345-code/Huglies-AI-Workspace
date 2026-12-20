@@ -1,0 +1,621 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Account profile and workspace mode configuration for Huglies AI Workspace.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified account email address.",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Profile avatar URL.",
+          "maxLength": 500
+        },
+        "workspaceType": {
+          "type": "string",
+          "enum": ["standard", "developer"],
+          "description": "Whether Developer Workspace modes are enabled."
+        },
+        "onboardingCompleted": {
+          "type": "boolean",
+          "description": "True once initial account creation setup is complete."
+        },
+        "preferredDevMode": {
+          "type": "string",
+          "enum": ["vscode", "builder", "backend"],
+          "description": "Last active developer mode."
+        },
+        "plan": {
+          "type": "string",
+          "enum": ["free", "starter", "pro", "expert", "enterprise"],
+          "description": "Active subscription plan tier."
+        },
+        "credits": {
+          "type": "integer",
+          "description": "Remaining monthly AI credits."
+        },
+        "stripeCustomerId": {
+          "type": "string",
+          "description": "Stripe Customer ID linked to this workspace account.",
+          "maxLength": 120
+        },
+        "stripeSubscriptionId": {
+          "type": "string",
+          "description": "Active Stripe Subscription ID.",
+          "maxLength": 120
+        },
+        "lastStripeSessionId": {
+          "type": "string",
+          "description": "Most recently verified Stripe Checkout Session ID.",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "workspaceType", "onboardingCompleted", "preferredDevMode", "createdAt", "updatedAt"]
+    },
+    "WorkspaceItem": {
+      "title": "WorkspaceItem",
+      "description": "Unified workspace document for Docs, Sheets, Slides, and Files.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["doc", "sheet", "slide", "file"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "folder": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "starred": {
+          "type": "boolean"
+        },
+        "docText": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "sheetCells": {
+          "type": "object",
+          "description": "Map of cell coordinates (e.g. A1) to raw string or formula values."
+        },
+        "slides": {
+          "type": "array",
+          "description": "Ordered presentation slides."
+        },
+        "fileMeta": {
+          "type": "object",
+          "description": "Metadata for uploaded or generated workspace files."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "type", "title", "folder", "starred", "docText", "sheetCells", "slides", "fileMeta", "createdAt", "updatedAt"]
+    },
+    "DevProject": {
+      "title": "DevProject",
+      "description": "Developer Workspace project spanning IDE, Prompt-Driven Builder, and Backend Console.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "published": {
+          "type": "boolean"
+        },
+        "publishedUrl": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "enabledExtensions": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "name", "description", "slug", "published", "publishedUrl", "enabledExtensions", "createdAt", "updatedAt"]
+    },
+    "DevProjectFile": {
+      "title": "DevProjectFile",
+      "description": "Source file inside a developer project.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "language": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "content": {
+          "type": "string",
+          "maxLength": 300000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "projectId", "path", "language", "content", "createdAt", "updatedAt"]
+    },
+    "DevProjectRecord": {
+      "title": "DevProjectRecord",
+      "description": "Persisted data record for a project's backend data collections.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "collectionName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "data": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "projectId", "collectionName", "data", "createdAt", "updatedAt"]
+    },
+    "DevProjectApiRoute": {
+      "title": "DevProjectApiRoute",
+      "description": "Backend API endpoint definition inside a developer project.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "method": {
+          "type": "string",
+          "enum": ["GET", "POST", "PUT", "DELETE"]
+        },
+        "routePath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "handlerCode": {
+          "type": "string",
+          "maxLength": 40000
+        },
+        "usesSecrets": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "projectId", "method", "routePath", "description", "handlerCode", "usesSecrets", "createdAt", "updatedAt"]
+    },
+    "DevProjectSecret": {
+      "title": "DevProjectSecret",
+      "description": "Server-sealed secret metadata for a developer project (never stores plaintext secrets).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "keyName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[A-Z0-9_]+$"
+        },
+        "maskedPreview": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "sealedEnvelope": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8192
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "projectId", "keyName", "maskedPreview", "sealedEnvelope", "createdAt", "updatedAt"]
+    },
+    "PublishedApp": {
+      "title": "PublishedApp",
+      "description": "Publicly accessible snapshot of a published developer workspace app.",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "html": {
+          "type": "string",
+          "maxLength": 300000
+        },
+        "css": {
+          "type": "string",
+          "maxLength": 150000
+        },
+        "js": {
+          "type": "string",
+          "maxLength": 300000
+        },
+        "apiRoutes": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["slug", "projectId", "ownerId", "title", "description", "html", "css", "js", "apiRoutes", "createdAt", "updatedAt"]
+    },
+    "PublishedRuntimeRecord": {
+      "title": "PublishedRuntimeRecord",
+      "description": "Persisted backend runtime collection record for a published application.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "collectionName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "data": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "projectId", "collectionName", "data", "createdAt", "updatedAt"]
+    },
+    "VideoProject": {
+      "title": "VideoProject",
+      "description": "Motion Video Studio project storing storyboard, timing, filter configuration, and poster preview.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "prompt": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["text_to_video", "image_to_video", "video_edit", "video_extend"]
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": ["16:9", "9:16"]
+        },
+        "durationSec": {
+          "type": "integer",
+          "description": "Total clip duration in seconds (3 to 30)."
+        },
+        "mimeType": {
+          "type": "string",
+          "enum": ["video/mp4", "video/webm"]
+        },
+        "storyboard": {
+          "type": "object",
+          "description": "Structured motion scenes, typography overlays, color palette, filter, and trim parameters."
+        },
+        "posterDataUrl": {
+          "type": "string",
+          "maxLength": 120000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "title", "prompt", "mode", "aspectRatio", "durationSec", "mimeType", "storyboard", "posterDataUrl", "createdAt", "updatedAt"]
+    },
+    "SharedItem": {
+      "title": "SharedItem",
+      "description": "Public read-only snapshot of a shared Document, Presentation deck, or Video Storyboard.",
+      "type": "object",
+      "properties": {
+        "shareId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "itemType": {
+          "type": "string",
+          "enum": ["doc", "slide", "video"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "docText": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "slides": {
+          "type": "array"
+        },
+        "storyboard": {
+          "type": "object"
+        },
+        "posterDataUrl": {
+          "type": "string",
+          "maxLength": 120000
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": ["16:9", "9:16"]
+        },
+        "durationSec": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["shareId", "ownerId", "authorName", "itemType", "title", "docText", "slides", "storyboard", "posterDataUrl", "aspectRatio", "durationSec", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account and workspace developer setting."
+    },
+    "/workspaceItems/{itemId}": {
+      "schema": { "$ref": "#/entities/WorkspaceItem" },
+      "description": "Docs, Sheets, Slides, and Files owned by the authenticated user."
+    },
+    "/devProjects/{projectId}": {
+      "schema": { "$ref": "#/entities/DevProject" },
+      "description": "Developer Workspace projects."
+    },
+    "/devProjects/{projectId}/files/{fileId}": {
+      "schema": { "$ref": "#/entities/DevProjectFile" },
+      "description": "Files belonging to a developer project."
+    },
+    "/devProjects/{projectId}/records/{recordId}": {
+      "schema": { "$ref": "#/entities/DevProjectRecord" },
+      "description": "Backend data collection records belonging to a developer project."
+    },
+    "/devProjects/{projectId}/apiRoutes/{routeId}": {
+      "schema": { "$ref": "#/entities/DevProjectApiRoute" },
+      "description": "Backend API endpoints belonging to a developer project."
+    },
+    "/devProjects/{projectId}/secrets/{secretId}": {
+      "schema": { "$ref": "#/entities/DevProjectSecret" },
+      "description": "Server-sealed secrets belonging to a developer project."
+    },
+    "/publishedApps/{slug}": {
+      "schema": { "$ref": "#/entities/PublishedApp" },
+      "description": "Publicly readable published app bundle."
+    },
+    "/publishedApps/{slug}/runtimeRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/PublishedRuntimeRecord" },
+      "description": "Persisted backend collection records for a published application."
+    },
+    "/publishedSecrets/{slug}": {
+      "description": "Server-only sealed secret envelopes for published apps (client access denied)."
+    },
+    "/billingEvents/{eventId}": {
+      "description": "Server-only Stripe idempotency ledger (client access denied)."
+    },
+    "/videoProjects/{projectId}": {
+      "schema": { "$ref": "#/entities/VideoProject" },
+      "description": "Saved Video Studio projects and storyboards owned by the authenticated user."
+    },
+    "/sharedItems/{shareId}": {
+      "schema": { "$ref": "#/entities/SharedItem" },
+      "description": "Read-only shareable snapshots of Docs, Slides, and Video storyboards."
+    }
+  }
+}
